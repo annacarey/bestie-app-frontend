@@ -236,7 +236,7 @@ window.addEventListener('DOMContentLoaded', (event) => {
         friendArray.forEach(friend => {
             if (friend.date_last_outreach != null) {
                 //Get time difference
-                const daysSinceOutreach = (new Date(todayDate).getTime() - new Date(friend.date_last_outreach).getTime()) / (1000 * 3600 * 24)
+                const daysSinceOutreach = Math.floor((new Date(todayDate).getTime() - new Date(friend.date_last_outreach.slice(0, 10)).getTime()) / (1000 * 3600 * 24))
                 if (daysSinceOutreach > 14) {
                     const notification = `You haven't talked to ${friend.name} in ${daysSinceOutreach} days`
                     notificationArray.push(notification)
@@ -321,7 +321,7 @@ window.addEventListener('DOMContentLoaded', (event) => {
                 })
                 addNotifications(friendArray)
                 friendInfo.dataset.id = friendId
-                friendInfo.innerHTML = `<li> <strong>Name:</strong> ${friendObj.name}</li><br>
+                friendInfo.innerHTML = `<li id=${friendId}> <strong>Name:</strong> ${friendObj.name}</li><br>
                 <li><strong>Phone Number:</strong> ${friendObj.phone_number}</li><br>
                 <li><strong>Last Contacted: </strong> ${friendObj.date_last_outreach.slice(0, 10)} -- Contacted!</li><br>`
                 friendActions.innerHTML = `
@@ -491,18 +491,16 @@ window.addEventListener('DOMContentLoaded', (event) => {
             fetch(`${friendsURL}/${friendID}`, {
                 method: "DELETE",
             })
-            .then(
-                friendInfo.style.display = "none", 
+            .then(() => {
+                friendInfo.style.display = "none"
                 friendActions.innerHTML = ""
-                )
-            .then(function(){
                 for(let i = 0; i < friendArray.length; i++){
                     if (friendArray[i].id === friendID){
                         friendArray.splice(i, 1)
+                        break
                     }
                 }
-            })
-            .then(function(){
+                addNotifications(friendArray)
                 page = 1
                 turnPage()
             })
